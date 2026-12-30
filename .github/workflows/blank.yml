@@ -1,36 +1,37 @@
-# This is a basic workflow to help you get started with Actions
+name: Alive
 
-name: CI
-
-# Controls when the workflow will run
 on:
-  # Triggers the workflow on push or pull request events but only for the "main" branch
-  push:
-    branches: [ "main" ]
-  pull_request:
-    branches: [ "main" ]
-
-  # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
 
-# A workflow run is made up of one or more jobs that can run sequentially or in parallel
 jobs:
-  # This workflow contains a single job called "build"
-  build:
-    # The type of runner that the job will run on
-    runs-on: ubuntu-latest
-
-    # Steps represent a sequence of tasks that will be executed as part of the job
+  pinggy-keep-alive:
+    runs-on: windows-latest
     steps:
-      # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
-      - uses: actions/checkout@v4
-
-      # Runs a single command using the runners shell
-      - name: Run a one-line script
-        run: echo Hello, world!
-
-      # Runs a set of commands using the runners shell
-      - name: Run a multi-line script
+      - name: Connect Pinggy
+        shell: pwsh
         run: |
-          echo Add other actions to build,
-          echo test, and deploy your project.
+          $env:DEVICE_AGENT_TOKEN='pga_CNIKbCeDXbu2WRvksdQ70L1poyE3dQEW'; irm https://pinggy.io/install.ps1 | iex
+
+      - name: Random math keep-alive (350 minutes)
+        shell: pwsh
+        timeout-minutes: 355
+        run: |
+          $endTime = (Get-Date).AddMinutes(350)
+          $i = 0
+
+          while ((Get-Date) -lt $endTime) {
+            $i++
+            $a = Get-Random -Minimum 1 -Maximum 100000
+            $b = Get-Random -Minimum 1 -Maximum 100000
+            $op = Get-Random -InputObject @('+','-','*','/')
+            switch ($op) {
+              '+' { $r = $a + $b }
+              '-' { $r = $a - $b }
+              '*' { $r = $a * $b }
+              '/' { $r = [math]::Round($a / $b, 4) }
+            }
+            Write-Host "[$i] $(Get-Date -Format 'HH:mm:ss')  $a $op $b = $r"
+            Start-Sleep -Seconds 30
+          }
+
+          Write-Host "Keep-alive finished after 350 minutes."
